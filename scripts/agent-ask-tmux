@@ -50,6 +50,16 @@ assemble_queue() {
   done < <(find "$d" -maxdepth 1 -type f -name '[0-9]*' | sort)
 }
 
+# True if the file has a non-blank line that is not an email-style quote.
+has_question() {
+  grep -qvE '^(> .*)?$' "$1"
+}
+
+# True if the file has any non-whitespace character.
+has_content() {
+  grep -qE '[^[:space:]]' "$1"
+}
+
 # ─── tmux helpers ───────────────────────────────────────────────
 
 # ─── subcommands ────────────────────────────────────────────────
