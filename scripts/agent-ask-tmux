@@ -131,7 +131,38 @@ cmd_capture() {
 
   rm -rf "$tmpdir"
 }
-cmd_flush()   { :; }
+cmd_flush() {
+  local pane_id="${1:?pane_id required}"
+
+  if ! pane_is_agent "$pane_id"; then
+    tmux display-message "agent-ask: pane is not an agent CLI"
+    return 0
+  fi
+  if [[ "$(queue_count "$pane_id")" -eq 0 ]]; then
+    tmux display-message "agent-ask: queue is empty"
+    return 0
+  fi
+
+  local tmpdir send marker
+  tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-flush.XXXXXX")"
+  send="$tmpdir/send.md"
+  marker="$tmpdir/marker"
+
+  assemble_queue "$pane_id" > "$send"
+  touch "$marker"
+
+  tmux display-popup -E -w 80% -h 80% "nvim '$send'" || true
+
+  if [[ "$send" -nt "$marker" ]] && has_content "$send"; then
+    send_to_pane "$pane_id" "$send"
+    queue_clear "$pane_id"
+    tmux display-message "agent-ask: sent"
+  else
+    tmux display-message "agent-ask: flush aborted"
+  fi
+
+  rm -rf "$tmpdir"
+}
 cmd_clear()   { :; }
 
 # ─── entrypoint ─────────────────────────────────────────────────
