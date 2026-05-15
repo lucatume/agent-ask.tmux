@@ -73,6 +73,29 @@ is_agent_command() {
 
 # ─── tmux helpers ───────────────────────────────────────────────
 
+# Configured agent process names, falling back to the default set.
+agent_list() {
+  local v
+  v="$(tmux show-option -gqv @agent-ask-agents 2>/dev/null || true)"
+  echo "${v:-claude codex aider pi}"
+}
+
+# True if the pane is currently running a configured agent CLI.
+pane_is_agent() {
+  local cmd
+  cmd="$(tmux display -t "$1" -p '#{pane_current_command}' 2>/dev/null)" || return 1
+  is_agent_command "$cmd" "$(agent_list)"
+}
+
+# Paste a file into a pane as one bracketed-paste block, then press Enter.
+send_to_pane() {
+  local pane_id="$1" file="$2"
+  tmux load-buffer -b agent-ask-tmux - < "$file"
+  tmux paste-buffer -p -d -b agent-ask-tmux -t "$pane_id"
+  sleep 0.15
+  tmux send-keys -t "$pane_id" Enter
+}
+
 # ─── subcommands ────────────────────────────────────────────────
 cmd_capture() { :; }
 cmd_flush()   { :; }
