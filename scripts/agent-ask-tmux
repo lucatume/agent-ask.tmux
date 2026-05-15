@@ -117,7 +117,10 @@ cmd_capture() {
   # was touched; this assumes sub-second mtime resolution on $TMPDIR.
   local tmpdir compose marker
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-compose.XXXXXX")"
-  trap 'rm -rf "$tmpdir"' EXIT
+  # Bake the path into the trap now: the EXIT trap fires at shell exit, after
+  # this function has returned, when $tmpdir (a local) is out of scope.
+  # shellcheck disable=SC2064
+  trap "rm -rf '$tmpdir'" EXIT
   compose="$tmpdir/compose.md"
   marker="$tmpdir/marker"
 
@@ -150,7 +153,10 @@ cmd_flush() {
   # was touched; this assumes sub-second mtime resolution on $TMPDIR.
   local tmpdir send marker
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-flush.XXXXXX")"
-  trap 'rm -rf "$tmpdir"' EXIT
+  # Bake the path into the trap now: the EXIT trap fires at shell exit, after
+  # this function has returned, when $tmpdir (a local) is out of scope.
+  # shellcheck disable=SC2064
+  trap "rm -rf '$tmpdir'" EXIT
   send="$tmpdir/send.md"
   marker="$tmpdir/marker"
 
