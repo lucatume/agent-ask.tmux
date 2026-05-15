@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# agent-ask.tmux worker — capture / flush / clear scrollback questions.
+
+# ─── pure helpers ───────────────────────────────────────────────
+
+# ─── tmux helpers ───────────────────────────────────────────────
+
+# ─── subcommands ────────────────────────────────────────────────
+cmd_capture() { :; }
+cmd_flush()   { :; }
+cmd_clear()   { :; }
+
+# ─── entrypoint ─────────────────────────────────────────────────
+main() {
+  set -euo pipefail
+  local sub="${1:-}"
+  shift || true
+  case "$sub" in
+    capture) cmd_capture "$@" ;;
+    flush)   cmd_flush "$@" ;;
+    clear)   cmd_clear "$@" ;;
+    *) echo "usage: agent-ask-tmux {capture|flush|clear} <pane_id>" >&2; exit 2 ;;
+  esac
+}
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  main "$@"
+fi
