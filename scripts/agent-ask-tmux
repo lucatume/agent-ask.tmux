@@ -65,7 +65,7 @@ has_content() {
 }
 
 # True if $1 (a command name) exactly equals one word of the list in $2.
-is_agent_command() {
+command_in_list() {
   local cmd="$1" a
   for a in $2; do
     [[ "$cmd" == "$a" ]] && return 0
@@ -75,18 +75,18 @@ is_agent_command() {
 
 # ─── tmux helpers ───────────────────────────────────────────────
 
-# Configured agent process names, falling back to the default set.
-agent_list() {
+# Shell process names; a pane running one of these is at a prompt, not an agent.
+shell_list() {
   local v
-  v="$(tmux show-option -gqv @agent-ask-agents 2>/dev/null || true)"
-  echo "${v:-claude codex aider pi}"
+  v="$(tmux show-option -gqv @agent-ask-shells 2>/dev/null || true)"
+  echo "${v:-zsh bash fish sh dash ksh tcsh}"
 }
 
-# True if the pane is currently running a configured agent CLI.
-pane_is_agent() {
+# True if the pane is sitting at a shell prompt (not safe to send into).
+pane_is_shell() {
   local cmd
   cmd="$(tmux display -t "$1" -p '#{pane_current_command}' 2>/dev/null)" || return 1
-  is_agent_command "$cmd" "$(agent_list)"
+  command_in_list "$cmd" "$(shell_list)"
 }
 
 # Paste a file into a pane as one bracketed-paste block, then press Enter.
@@ -108,8 +108,8 @@ cmd_capture() {
     tmux display-message "agent-ask: no selection"
     return 0
   fi
-  if ! pane_is_agent "$pane_id"; then
-    tmux display-message "agent-ask: pane is not an agent CLI"
+  if pane_is_shell "$pane_id"; then
+    tmux display-message "agent-ask: pane is at a shell prompt"
     return 0
   fi
 
@@ -137,8 +137,8 @@ cmd_capture() {
 cmd_flush() {
   local pane_id="${1:?pane_id required}"
 
-  if ! pane_is_agent "$pane_id"; then
-    tmux display-message "agent-ask: pane is not an agent CLI"
+  if pane_is_shell "$pane_id"; then
+    tmux display-message "agent-ask: pane is at a shell prompt"
     return 0
   fi
   if [[ "$(queue_count "$pane_id")" -eq 0 ]]; then

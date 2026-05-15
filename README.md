@@ -35,8 +35,9 @@ Then `prefix + I`.
   the file to send and clear the queue; quit without writing to abort.
 - `prefix + C-f` — clear the queue without sending.
 
-The queue is per-pane. Capture and flush both act on the current pane, which
-must already be running an agent CLI — the plugin never starts one.
+The queue is per-pane. Capture and flush both act on the current pane; they
+refuse if the pane is sitting at a shell prompt, so you do not paste a prompt
+into a shell. The plugin never starts an agent.
 
 ## Configuration
 
@@ -47,7 +48,7 @@ Set before the `run` line of TPM in `~/.tmux.conf`:
 | `@agent-ask-capture-key` | `C-a`                   | copy-mode-vi key to capture   |
 | `@agent-ask-flush-key`   | `f`                     | prefix key to flush/review    |
 | `@agent-ask-clear-key`   | `C-f`                   | prefix key to clear the queue |
-| `@agent-ask-agents`      | `claude codex aider pi` | agent process names           |
+| `@agent-ask-shells`      | `zsh bash fish sh dash ksh tcsh` | shells that block capture/flush |
 
 ## Development
 
