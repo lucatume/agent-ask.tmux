@@ -25,12 +25,14 @@ queue_count() {
   find "$d" -maxdepth 1 -type f -name '[0-9]*' | wc -l | tr -d ' '
 }
 
-# Append a file as the next zero-padded entry for a pane.
+# Append a file as the next entry for a pane, numbered above the highest
+# existing entry so a numbering gap never causes an overwrite.
 queue_add() {
-  local d next
+  local d last next
   d="$(queue_dir "$1")"
   mkdir -p "$d"
-  next="$(printf '%03d' "$(( $(queue_count "$1") + 1 ))")"
+  last="$(find "$d" -maxdepth 1 -type f -name '[0-9]*' -exec basename {} \; | sort -n | tail -n1)"
+  next="$(printf '%03d' "$(( 10#${last:-0} + 1 ))")"
   cp "$2" "$d/$next"
 }
 

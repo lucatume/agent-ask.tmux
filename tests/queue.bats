@@ -34,3 +34,15 @@ setup() {
   run queue_count "%2"
   [ "$output" -eq 0 ]
 }
+
+@test "queue_add numbers above the highest entry, not the count" {
+  printf 'a\n' > "$BATS_TEST_TMPDIR/e"
+  queue_add "%1" "$BATS_TEST_TMPDIR/e"
+  queue_add "%1" "$BATS_TEST_TMPDIR/e"
+  queue_add "%1" "$BATS_TEST_TMPDIR/e"
+  rm "$(queue_dir "%1")/002"
+  printf 'fourth\n' > "$BATS_TEST_TMPDIR/e4"
+  queue_add "%1" "$BATS_TEST_TMPDIR/e4"
+  [ "$(cat "$(queue_dir "%1")/003")" = "a" ]
+  [ "$(cat "$(queue_dir "%1")/004")" = "fourth" ]
+}
