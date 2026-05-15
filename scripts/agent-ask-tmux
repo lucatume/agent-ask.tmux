@@ -3,6 +3,15 @@
 
 # ─── pure helpers ───────────────────────────────────────────────
 
+# Read selection on stdin; emit each line prefixed with "> ", then a blank line.
+quote_selection() {
+  local line
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    printf '> %s\n' "$line"
+  done
+  printf '\n'
+}
+
 # ─── tmux helpers ───────────────────────────────────────────────
 
 # ─── subcommands ────────────────────────────────────────────────
