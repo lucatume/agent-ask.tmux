@@ -97,7 +97,40 @@ send_to_pane() {
 }
 
 # ─── subcommands ────────────────────────────────────────────────
-cmd_capture() { :; }
+cmd_capture() {
+  local pane_id="${1:?pane_id required}"
+  local selection
+  selection="$(cat)"
+
+  if [[ -z "$selection" ]]; then
+    tmux display-message "agent-ask: no selection"
+    return 0
+  fi
+  if ! pane_is_agent "$pane_id"; then
+    tmux display-message "agent-ask: pane is not an agent CLI"
+    return 0
+  fi
+
+  local tmpdir compose marker
+  tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-compose.XXXXXX")"
+  compose="$tmpdir/compose.md"
+  marker="$tmpdir/marker"
+
+  quote_selection <<< "$selection" > "$compose"
+  touch "$marker"
+
+  tmux display-popup -E -w 80% -h 80% \
+    "nvim '+normal! G' '+startinsert' '$compose'" || true
+
+  if [[ "$compose" -nt "$marker" ]] && has_question "$compose"; then
+    queue_add "$pane_id" "$compose"
+    tmux display-message "agent-ask: queued ($(queue_count "$pane_id"))"
+  else
+    tmux display-message "agent-ask: discarded"
+  fi
+
+  rm -rf "$tmpdir"
+}
 cmd_flush()   { :; }
 cmd_clear()   { :; }
 
