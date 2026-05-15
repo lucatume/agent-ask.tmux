@@ -39,6 +39,17 @@ queue_clear() {
   rm -rf "$(queue_dir "$1")"
 }
 
+# Concatenate a pane's queued entries in order, separated by a blank line.
+assemble_queue() {
+  local d first=1 f
+  d="$(queue_dir "$1")"
+  [[ -d "$d" ]] || return 0
+  while IFS= read -r f; do
+    if [[ $first -eq 1 ]]; then first=0; else printf '\n'; fi
+    cat "$f"
+  done < <(find "$d" -maxdepth 1 -type f -name '[0-9]*' | sort)
+}
+
 # ─── tmux helpers ───────────────────────────────────────────────
 
 # ─── subcommands ────────────────────────────────────────────────
