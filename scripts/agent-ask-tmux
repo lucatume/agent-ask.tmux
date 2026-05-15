@@ -12,6 +12,33 @@ quote_selection() {
   printf '\n'
 }
 
+# Directory holding one file per queued entry for a pane.
+queue_dir() {
+  echo "${TMPDIR:-/tmp}/agent-ask-tmux/$1"
+}
+
+# Number of queued entries for a pane.
+queue_count() {
+  local d
+  d="$(queue_dir "$1")"
+  if [[ ! -d "$d" ]]; then echo 0; return; fi
+  find "$d" -maxdepth 1 -type f -name '[0-9]*' | wc -l | tr -d ' '
+}
+
+# Append a file as the next zero-padded entry for a pane.
+queue_add() {
+  local d next
+  d="$(queue_dir "$1")"
+  mkdir -p "$d"
+  next="$(printf '%03d' "$(( $(queue_count "$1") + 1 ))")"
+  cp "$2" "$d/$next"
+}
+
+# Remove all queued entries for a pane.
+queue_clear() {
+  rm -rf "$(queue_dir "$1")"
+}
+
 # ─── tmux helpers ───────────────────────────────────────────────
 
 # ─── subcommands ────────────────────────────────────────────────
