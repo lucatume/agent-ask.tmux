@@ -16,6 +16,6 @@ flush_key="$(tmux_opt @agent-ask-flush-key f)"
 clear_key="$(tmux_opt @agent-ask-clear-key C-f)"
 
 tmux bind-key -T copy-mode-vi "$capture_key" send-keys -X copy-pipe-and-cancel \
-  "$WORKER capture '#{pane_id}'"
-tmux bind-key "$flush_key" run-shell -b "$WORKER flush '#{pane_id}'"
-tmux bind-key "$clear_key" run-shell "$WORKER clear '#{pane_id}'"
+  "'$WORKER' capture '#{pane_id}'"
+tmux bind-key "$flush_key" run-shell -b "'$WORKER' flush '#{pane_id}'"
+tmux bind-key "$clear_key" run-shell "'$WORKER' clear '#{pane_id}'"
