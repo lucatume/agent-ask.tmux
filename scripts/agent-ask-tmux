@@ -111,8 +111,11 @@ cmd_capture() {
     return 0
   fi
 
+  # Commit vs cancel is decided by whether nvim wrote the file after `marker`
+  # was touched; this assumes sub-second mtime resolution on $TMPDIR.
   local tmpdir compose marker
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-compose.XXXXXX")"
+  trap 'rm -rf "$tmpdir"' EXIT
   compose="$tmpdir/compose.md"
   marker="$tmpdir/marker"
 
@@ -128,8 +131,6 @@ cmd_capture() {
   else
     tmux display-message "agent-ask: discarded"
   fi
-
-  rm -rf "$tmpdir"
 }
 cmd_flush() {
   local pane_id="${1:?pane_id required}"
@@ -143,8 +144,11 @@ cmd_flush() {
     return 0
   fi
 
+  # Commit vs cancel is decided by whether nvim wrote the file after `marker`
+  # was touched; this assumes sub-second mtime resolution on $TMPDIR.
   local tmpdir send marker
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/agent-ask-flush.XXXXXX")"
+  trap 'rm -rf "$tmpdir"' EXIT
   send="$tmpdir/send.md"
   marker="$tmpdir/marker"
 
@@ -160,8 +164,6 @@ cmd_flush() {
   else
     tmux display-message "agent-ask: flush aborted"
   fi
-
-  rm -rf "$tmpdir"
 }
 cmd_clear() {
   local pane_id="${1:?pane_id required}"
