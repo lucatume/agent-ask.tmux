@@ -163,7 +163,13 @@ cmd_flush() {
 
   rm -rf "$tmpdir"
 }
-cmd_clear()   { :; }
+cmd_clear() {
+  local pane_id="${1:?pane_id required}"
+  local n
+  n="$(queue_count "$pane_id")"
+  queue_clear "$pane_id"
+  tmux display-message "agent-ask: cleared ($n)"
+}
 
 # ─── entrypoint ─────────────────────────────────────────────────
 main() {
