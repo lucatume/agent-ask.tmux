@@ -60,6 +60,15 @@ has_content() {
   grep -qE '[^[:space:]]' "$1"
 }
 
+# True if $1 (a command name) exactly equals one word of the list in $2.
+is_agent_command() {
+  local cmd="$1" a
+  for a in $2; do
+    [[ "$cmd" == "$a" ]] && return 0
+  done
+  return 1
+}
+
 # ─── tmux helpers ───────────────────────────────────────────────
 
 # ─── subcommands ────────────────────────────────────────────────
